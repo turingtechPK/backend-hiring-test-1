@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Activity Dashboard</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent: #00bcd4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .refresh-btn {
+            display: block;
+            margin: 0 auto 20px auto;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .status-completed {
+            color: #4caf50;
+            border: 1px solid #4caf50;
+        }
+
+        .status-failed {
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+        .status-busy {
+            color: #ff9800;
+            border: 1px solid #ff9800;
+        }
+
+        .status-initiated {
+            color: #2196f3;
+            border: 1px solid #2196f3;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Twilio Call Activity</h1>
+        <button class="refresh-btn" onclick="fetchCalls()">Refresh Logs</button>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Recording</th>
+                    </tr>
+                </thead>
+                <tbody id="call-logs">
+                    <tr>
+                        <td colspan="7" style="text-align:center;">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function fetchCalls() {
+            try {
+                const response = await fetch('/api/activity');
+                const calls = await response.json();
+                const tbody = document.getElementById('call-logs');
+                tbody.innerHTML = '';
+
+                if (calls.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No calls found.</td></tr>';
+                    return;
+                }
+
+                calls.forEach(call => {
+                    const row = document.createElement('tr');
+
+                    const date = new Date(call.createdAt).toLocaleString();
+                    const duration = call.duration ? `${call.duration}s` : '-';
+                    const recordingLink = call.recordingUrl
+                        ? `<a href="${call.recordingUrl}" target="_blank">Play</a>`
+                        : '-';
+                    const action = call.actionTaken ? call.actionTaken.toUpperCase() : '-';
+
+
+                    let statusClass = 'status-initiated';
+                    if (call.status === 'completed') statusClass = 'status-completed';
+                    else if (call.status === 'failed' || call.status === 'no-answer') statusClass = 'status-failed';
+                    else if (call.status === 'busy') statusClass = 'status-busy';
+
+                    row.innerHTML = `
+                        <td>${date}</td>
+                        <td>${call.from}</td>
+                        <td>${call.to}</td>
+                        <td>${action}</td>
+                        <td><span class="status-badge ${statusClass}">${call.status}</span></td>
+                        <td>${recordingLink}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error fetching logs:', error);
+                document.getElementById('call-logs').innerHTML = '<tr><td colspan="7" style="text-align:center; color: #f44336;">Error loading logs.</td></tr>';
+            }
+        }
+
+
+        fetchCalls();
+    </script>
+</body>
+
+</html>
