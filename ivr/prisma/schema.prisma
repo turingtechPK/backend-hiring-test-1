@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Call {
+  id            String   @id @default(uuid())
+  callSid       String   @unique
+  from          String
+  to            String
+  direction     String
+  status        String
+  digitsPressed String?
+  forwardedTo   String?
+  recordingUrl  String?
+  recordingSid  String?
+  duration      Int?
+  meta          Json?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("calls")
+}
