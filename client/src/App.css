@@ -1,0 +1,231 @@
+/* ─── Reset & base ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0f1117;
+  color: #e2e8f0;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ─── Layout ────────────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px 32px;
+  background: #161b27;
+  border-bottom: 1px solid #2d3748;
+}
+
+.app-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #f7fafc;
+  letter-spacing: -0.02em;
+}
+
+.refresh-hint {
+  font-size: 0.78rem;
+  color: #718096;
+}
+
+.app-main {
+  flex: 1;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ─── Metric cards ──────────────────────────────────────────────────────────── */
+.metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+}
+
+.metric-card {
+  background: #161b27;
+  border: 1px solid #2d3748;
+  border-radius: 10px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Subtle left accent stripe per card type */
+.metric-card--green  { border-left: 3px solid #48bb78; }
+.metric-card--blue   { border-left: 3px solid #63b3ed; }
+.metric-card--amber  { border-left: 3px solid #ed8936; }
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #f7fafc;
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: #a0aec0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Error banner ──────────────────────────────────────────────────────────── */
+.error-banner {
+  background: #2d1515;
+  border: 1px solid #e53e3e;
+  color: #fc8181;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+}
+
+/* ─── Table section ─────────────────────────────────────────────────────────── */
+.table-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #cbd5e0;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #2d3748;
+}
+
+.call-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.call-table thead tr {
+  background: #1a202c;
+}
+
+.call-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: #a0aec0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #2d3748;
+  white-space: nowrap;
+}
+
+.call-row {
+  border-bottom: 1px solid #2d3748;
+  transition: background 0.15s;
+}
+
+.call-row:last-child { border-bottom: none; }
+.call-row:hover      { background: #1a202c; }
+
+.call-table td {
+  padding: 10px 14px;
+  vertical-align: middle;
+  color: #e2e8f0;
+}
+
+/* Column-specific sizing */
+.td-time     { color: #a0aec0; font-size: 0.8rem; white-space: nowrap; }
+.td-number   { font-family: 'Courier New', monospace; font-size: 0.85rem; }
+.td-duration { text-align: right; color: #a0aec0; }
+.td-menu     { font-size: 0.82rem; }
+
+/* ─── Status badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+/* Green — call ended cleanly */
+.badge--green {
+  background: #1c4532;
+  color: #68d391;
+  border: 1px solid #276749;
+}
+
+/* Amber — call is live or ringing right now */
+.badge--amber {
+  background: #322f1c;
+  color: #f6ad55;
+  border: 1px solid #744210;
+}
+
+/* Red — missed, failed, or hung up abnormally */
+.badge--red {
+  background: #2d1515;
+  color: #fc8181;
+  border: 1px solid #742a2a;
+}
+
+/* ─── Voicemail player ──────────────────────────────────────────────────────── */
+.td-voicemail {
+  min-width: 260px;
+}
+
+.voicemail-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Style the native HTML5 audio element to match dark theme */
+.voicemail-container audio {
+  height: 32px;
+  border-radius: 4px;
+  filter: invert(0.85) hue-rotate(180deg); /* invert native controls for dark bg */
+  max-width: 220px;
+}
+
+.duration-tag {
+  font-size: 0.75rem;
+  color: #718096;
+  white-space: nowrap;
+}
+
+/* ─── Misc utility ──────────────────────────────────────────────────────────── */
+.text-muted   { color: #4a5568; }
+.loading-text { color: #718096; font-size: 0.9rem; padding: 20px 0; }
